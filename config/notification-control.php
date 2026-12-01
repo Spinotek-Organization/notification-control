@@ -7,8 +7,9 @@ return [
         'middleware' => ['web', 'auth', 'role:super admin'],
     ],
 
-    // Nama Blade component layout host (mis. 'backend-layout'), atau null untuk standalone layout bawaan package.
+    // Nama Blade component layout host (mis. 'backend-layout' atau 'layouts.console'), atau null untuk standalone layout bawaan package.
     'layout' => null,
+    'layout_attributes' => [],
 
     'dispatch' => [
         'mode' => env('MAIL_DISPATCH_MODE', 'async'),

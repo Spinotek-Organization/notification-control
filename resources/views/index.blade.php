@@ -1,5 +1,12 @@
+@php
+    $layoutAttributes = config('notification-control.layout_attributes', []);
+    if (! is_array($layoutAttributes)) {
+        $layoutAttributes = [];
+    }
+@endphp
+
 @if (filled($hostLayout))
-    <x-dynamic-component :component="$hostLayout">
+    <x-dynamic-component :component="$hostLayout" :attributes="new \Illuminate\View\ComponentAttributeBag($layoutAttributes)">
         @if (\Illuminate\Support\Facades\View::exists('components.page-header'))
             <x-page-header
                 title="Notification Control System"

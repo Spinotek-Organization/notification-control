@@ -20,8 +20,12 @@ Choose between the package's built-in standalone UI or an existing Blade compone
 
 ```php
 // null => standalone HTML UI (works out of the box with zero host dependencies)
-// 'backend-layout' => wraps content inside <x-backend-layout> via <x-dynamic-component>
+// 'backend-layout' or 'layouts.console' => wraps content via <x-dynamic-component>
 'layout' => null,
+'layout_attributes' => [
+    // Optional Blade component attributes passed to your host layout component
+    // 'title' => 'Notification Control',
+],
 ```
 
 ## Dispatch Mode & Sandbox
