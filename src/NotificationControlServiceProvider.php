@@ -2,6 +2,7 @@
 
 namespace Devspinotek\NotificationControl;
 
+use Devspinotek\NotificationControl\Console\Commands\InstallNotificationControlCommand;
 use Devspinotek\NotificationControl\Console\Commands\NotificationCatalogCommand;
 use Devspinotek\NotificationControl\Contracts\WhatsAppDriverInterface;
 use Devspinotek\NotificationControl\Drivers\LogWhatsAppDriver;
@@ -32,6 +33,7 @@ class NotificationControlServiceProvider extends ServiceProvider
 
         if ($this->app->runningInConsole()) {
             $this->commands([
+                InstallNotificationControlCommand::class,
                 NotificationCatalogCommand::class,
             ]);
 

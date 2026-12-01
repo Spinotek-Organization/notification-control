@@ -1,12 +1,24 @@
 # Notification Control System (`devspinotek/notification-control`)
 
-Package Laravel reusable untuk mengelola **katalog notifikasi**, **kebijakan aktif/nonaktif per channel (`mail`, `database`, `whatsapp`)**, **multi-channel preview**, **sandbox email redirect**, **uji kirim (test send)**, dan **log aktivitas pengiriman**.
+A reusable multi-channel Notification Control System for Laravel applications. Manage notification documentation, channel toggles (`mail`, `database`, `whatsapp`), multi-channel previews, sandbox email redirection, test dispatches, and recent delivery logs from a single dashboard.
 
----
+## Features
 
-## Instalasi Multi-Project (via Git VCS / SemVer)
+- **Notification Catalog & Auto-Discovery**: Register notifications explicitly in config or auto-discover `Mailables` / `Notifications` via the `#[NotificationMeta]` PHP attribute.
+- **Channel Policy Matrix**: Enable or disable specific delivery channels per notification at runtime without editing code.
+- **Multi-Channel Previewer**: Preview rendered emails, in-app (`database`) payloads, and WhatsApp message templates before sending.
+- **Smart Dispatcher & Sandbox Mode**: Supports `async` (queue), `sync` (`defer`), and `now` delivery modes, plus optional sandbox email redirection on non-production environments.
+- **Pluggable WhatsApp Driver**: Ships with a default log driver (`LogWhatsAppDriver`) and a `WhatsAppDriverInterface` contract for custom gateways.
+- **Recent Activity Log**: Automatically records sent `Mail` and `Notification` events for quick verification.
 
-Tambahkan repository Git pada `composer.json` project host:
+## Requirements
+
+- PHP `^8.2`
+- Laravel `^11.0` or `^12.0`
+
+## Installation
+
+Add the Git repository to your application's `composer.json`:
 
 ```json
 {
@@ -22,55 +34,60 @@ Tambahkan repository Git pada `composer.json` project host:
 }
 ```
 
-Lalu jalankan:
+Install the package via Composer:
 
 ```bash
 composer require devspinotek/notification-control:^1.0
+```
+
+### Publish Configuration & Views
+
+Publish the configuration file so you can customize routes, layout, channels, and your notification catalog:
+
+```bash
 php artisan vendor:publish --tag=notification-control-config
 ```
 
----
+Or run the install command (which also accepts `--views` if you want to customize the dashboard Blade templates):
 
-## Konfigurasi Host (`config/notification-control.php`)
+```bash
+php artisan notification-control:install
+php artisan notification-control:install --views
+```
 
-- **`route`**: Atur `prefix`, `name_prefix`, dan `middleware` (mis. `['web', 'auth', 'role:super admin']`).
-- **`layout`**:
-  - `null` → memakai tampilan standalone HTML bawaan package.
-  - `'backend-layout'` (atau nama Blade component layout milik host) → merender UI di dalam `<x-dynamic-component :component="$layout">`.
-- **`dispatch`**:
-  - `mode`: `async` (queue), `sync` (`defer` setelah response), atau `now` (langsung).
-  - `sandbox.redirect_email_to`: bila diisi dan `!app()->isProduction()`, seluruh email dibelokkan ke alamat sandbox.
-- **`catalog`**: Daftarkan metadata + `sample` builder untuk tiap `Mailable` / `Notification`, atau gunakan attribute `#[NotificationMeta]` pada class untuk auto-discovery dari `discovery_paths`.
+You can also publish views directly with:
 
----
+```bash
+php artisan vendor:publish --tag=notification-control-views
+```
 
-## Penggunaan
+## Quick Usage
 
-### 1. Mengirim Email & Notification melalui `NotificationDispatcher`
+Dispatch emails, Laravel notifications, and WhatsApp messages through `NotificationDispatcher` so channel policies and dispatch modes are applied automatically:
 
 ```php
 use Devspinotek\NotificationControl\Support\NotificationDispatcher;
 
-// Policy channel otomatis dicocokkan dengan class Mailable/Notification di catalog
-NotificationDispatcher::send($user->email, new EventRegistrationApprovedMail($event, $user));
-NotificationDispatcher::notify($user, new CourseLessonPublished($course, $lesson));
+// Policy key is automatically resolved from the Mailable/Notification class
+NotificationDispatcher::send($user->email, new OrderPaidMail($order));
+NotificationDispatcher::notify($user, new InvoiceIssuedNotification($invoice));
 
-// Kirim WhatsApp (bind WhatsAppDriverInterface di AppServiceProvider host)
-NotificationDispatcher::sendWhatsApp($user->phone, 'Pendaftaran Anda disetujui.', [
-    'user_id' => $user->id,
-], 'event-registration-approved');
+// Explicit WhatsApp dispatch with notification key
+NotificationDispatcher::sendWhatsApp(
+    $user->phone,
+    "Hello {$user->name}, your order #{$order->number} has been confirmed.",
+    ['order_id' => $order->id],
+    'order-paid'
+);
 ```
 
-### 2. Custom Driver WhatsApp di Project Host
+## Documentation
 
-```php
-use Devspinotek\NotificationControl\Contracts\WhatsAppDriverInterface;
+| Topic | Guide |
+| --- | --- |
+| Publishing & customizing `config/notification-control.php`, routes, layout, and channels | [Configuration Guide](docs/configuration.md) |
+| Catalog entries, `#[NotificationMeta]`, dispatcher API, and custom WhatsApp drivers | [Integration Guide](docs/integration.md) |
 
-$this->app->bind(WhatsAppDriverInterface::class, MyWhatsAppGatewayDriver::class);
-```
+## License
 
-### 3. Perintah Artisan
-
-```bash
-php artisan notification:catalog
-```
+This package is open-sourced software licensed under the [MIT license](LICENSE).
